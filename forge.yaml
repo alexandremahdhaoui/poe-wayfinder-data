@@ -1,0 +1,16 @@
+name: poe-trader-data
+
+artifactStorePath: .forge/artifact-store.yaml
+
+# This repo is build OUTPUT. poe-trader-datagen writes it. Nothing is built
+# here, so the only job is proving what is committed is not corrupt.
+build: []
+
+test:
+  # Every line of every ndjson file must be a JSON object on its own. A
+  # truncated or half written build fails here instead of at runtime.
+  - name: validate
+    runner: go://generic-test-runner
+    spec:
+      command: sh
+      args: ["-c", "sh hack/validate.sh"]
