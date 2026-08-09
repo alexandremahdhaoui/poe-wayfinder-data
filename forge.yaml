@@ -2,11 +2,38 @@ name: poe-trader-data
 
 artifactStorePath: .forge/artifact-store.yaml
 
-# This repo is build OUTPUT. poe-trader-datagen writes it. Nothing is built
-# here, so the only job is proving what is committed is not corrupt.
-build: []
+# This repo is build OUTPUT that is also a crate. poe-trader-datagen writes
+# data/, and src/lib.rs compiles it into whatever links this. So there is one
+# real build step and the rest is proving what is committed is not corrupt.
+build:
+  - name: poe-trader-data
+    src: ./src
+    engine: go://generic-builder
+    spec:
+      command: cargo
+      args: ["build", "-p", "poe-trader-data", "--release"]
 
 test:
+  - name: lint
+    runner: go://generic-test-runner
+    spec:
+      command: cargo
+      args: ["clippy", "-p", "poe-trader-data", "--all-targets", "--", "-D", "warnings"]
+
+  - name: format-check
+    runner: go://generic-test-runner
+    spec:
+      command: cargo
+      args: ["fmt", "-p", "poe-trader-data", "--check"]
+
+  # The embedded tables are read back and checked record by record. A truncated
+  # file is a compile error here rather than a wrong price at runtime.
+  - name: unit
+    runner: go://generic-test-runner
+    spec:
+      command: cargo
+      args: ["test", "-p", "poe-trader-data"]
+
   # Every line of every ndjson file must be a JSON object on its own. A
   # truncated or half written build fails here instead of at runtime.
   - name: validate

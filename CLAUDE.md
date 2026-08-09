@@ -2,6 +2,24 @@
 
 Read `~/.claude/CLAUDE.md` then `../CLAUDE.md`. Both apply.
 
+## This is a crate, not just files
+
+`src/lib.rs` compiles every file under `data/` into whatever links it, with
+`include_bytes!`. `poe-trader-app` depends on it by path, so the overlay exe
+carries its own game data and needs no `--data-dir` and no folder beside it.
+
+That means a missing or truncated data file is a **compile** error in every
+crate downstream, not a runtime one. It also means `data/` must be committed.
+It is not gitignored here, unlike the datagen scratch output in
+`poe-trader-app/data-poe1/` and `data-poe2/`.
+
+Layout is `data/<game>/<table>.ndjson`. The game directory is part of the
+`include_bytes!` path, so renaming one breaks the build rather than silently
+serving PoE2 tables to a PoE1 item.
+
+`augments.ndjson` exists for poe2 only. It comes from the game bundles and not
+from any API, so unlike stats and items it cannot be refreshed at runtime.
+
 ## Never hand edit anything in data/
 
 `poe-trader-datagen` writes those files. A hand edit survives until the next
@@ -40,3 +58,8 @@ forge test-all
 
 The `validate` stage checks every line parses and that the required fields
 are present. It is cheap and it catches a truncated build.
+
+One parser process per file, never one per line. These files hold up to 14000
+records each, and a process per record turned a two second stage into a twenty
+minute one. The old loop looked fine only because `data/` was empty and the
+glob matched nothing.

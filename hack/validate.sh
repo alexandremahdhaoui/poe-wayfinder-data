@@ -15,10 +15,16 @@ set -eu
 fail() { echo "validate: $*" >&2; exit 1; }
 
 if command -v jq >/dev/null 2>&1; then
-    check_stdin() { jq -e . >/dev/null 2>&1; }
+    check_stream() { jq -e . "$1" >/dev/null 2>&1; }
     check_file() { jq -e . "$1" >/dev/null 2>&1; }
 elif command -v python3 >/dev/null 2>&1; then
-    check_stdin() { python3 -c 'import json,sys; json.loads(sys.stdin.read())' 2>/dev/null; }
+    check_stream() { python3 -c '
+import json, sys
+for n, line in enumerate(open(sys.argv[1]), 1):
+    if not line.strip():
+        sys.exit("line %d is empty" % n)
+    json.loads(line)
+' "$1" 2>/dev/null; }
     check_file() { python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$1" 2>/dev/null; }
 else
     fail "no JSON parser found. Install jq."
@@ -26,23 +32,21 @@ fi
 
 count=0
 
-for f in data/*.ndjson; do
+# One parser process per file, not one per line. These files hold tens of
+# thousands of records and a process per record turned a two second stage into
+# a twenty minute one.
+for f in data/*/*.ndjson; do
     [ -e "$f" ] || continue
 
-    line=0
-    while IFS= read -r rec; do
-        line=$((line + 1))
+    check_stream "$f" || fail "$f does not hold one JSON object per line"
 
-        [ -n "$rec" ] || fail "$f line $line is empty"
+    grep -c '^[[:space:]]*$' "$f" | grep -qx 0 || fail "$f has a blank line"
 
-        printf '%s' "$rec" | check_stdin || fail "$f line $line is not valid JSON"
-    done < "$f"
-
-    echo "validate: $f has $line records"
+    echo "validate: $f has $(wc -l < "$f") records"
     count=$((count + 1))
 done
 
-for f in data/*.json; do
+for f in data/*/*.json; do
     [ -e "$f" ] || continue
 
     check_file "$f" || fail "$f is not valid JSON"
