@@ -1,5 +1,5 @@
 [package]
-name = "poe-trader-data"
+name = "poe-wayfinder-data"
 version = "0.1.0"
 edition = "2021"
 description = "The built game data, compiled into the binary that reads it."

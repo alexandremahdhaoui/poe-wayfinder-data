@@ -8,7 +8,7 @@
 # The JSON check needs a JSON parser. jq is preferred. python3 is the fallback
 # so this stage works on a fresh machine, and it is TOOLING and not shipped
 # code, which is what the no Python rule is about. Both go away once
-# poe-trader-datagen grows a --validate mode.
+# poe-wayfinder-datagen grows a --validate mode.
 
 set -eu
 

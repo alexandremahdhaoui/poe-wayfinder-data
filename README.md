@@ -1,9 +1,9 @@
-# poe-trader-data
+# poe-wayfinder-data
 
 The built game data PoE Wayfinder reads, compiled into the binary that reads
 it. English only.
 
-Nothing here is written by hand. `poe-trader-datagen` produces it.
+Nothing here is written by hand. `poe-wayfinder-datagen` produces it.
 
 ## Contents
 
@@ -24,7 +24,7 @@ licence. It is redistributed so the tool can talk to the trade site.
 
 | File | Where it comes from |
 |---|---|
-| `stats.ndjson`, `items.ndjson` | built by `poe-trader-datagen` from the public trade API at `www.pathofexile.com/api/trade/data/*` and `/api/trade2/data/*` |
+| `stats.ndjson`, `items.ndjson` | built by `poe-wayfinder-datagen` from the public trade API at `www.pathofexile.com/api/trade/data/*` and `/api/trade2/data/*` |
 | `augments.ndjson` | derived from Exiled Exchange 2's `renderer/public/data/en/items.ndjson`, an MIT licensed repository whose data is itself from the game |
 | `tables/` | extracted from the game bundles. **Currently empty**, only a `.gitkeep`. Nothing from the bundles is committed. |
 
@@ -43,8 +43,8 @@ changed. A 5 MB JSON array shows the second thing.
 ## Rebuilding
 
 ```sh
-poe-trader-datagen --tables-dir tables --out-dir data/poe2 --game poe2
-poe-trader-datagen --augments-only data/poe2
+poe-wayfinder-datagen --tables-dir tables --out-dir data/poe2 --game poe2
+poe-wayfinder-datagen --augments-only data/poe2
 ```
 
 The builder pulls the stat and item tables from `www.pathofexile.com` and joins
@@ -64,7 +64,7 @@ By path, as a crate. `src/lib.rs` exposes every table as a `&'static [u8]`, so
 the binary carries its own data and ships as one file:
 
 ```toml
-poe-trader-data = { path = "../poe-trader-data" }
+poe-wayfinder-data = { path = "../poe-wayfinder-data" }
 ```
 
 A missing or truncated file is therefore a **compile** error downstream, not a

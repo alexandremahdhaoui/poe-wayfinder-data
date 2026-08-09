@@ -1,30 +1,30 @@
-name: poe-trader-data
+name: poe-wayfinder-data
 
 artifactStorePath: .forge/artifact-store.yaml
 
-# This repo is build OUTPUT that is also a crate. poe-trader-datagen writes
+# This repo is build OUTPUT that is also a crate. poe-wayfinder-datagen writes
 # data/, and src/lib.rs compiles it into whatever links this. So there is one
 # real build step and the rest is proving what is committed is not corrupt.
 build:
-  - name: poe-trader-data
+  - name: poe-wayfinder-data
     src: ./src
     engine: go://generic-builder
     spec:
       command: cargo
-      args: ["build", "-p", "poe-trader-data", "--release"]
+      args: ["build", "-p", "poe-wayfinder-data", "--release"]
 
 test:
   - name: lint
     runner: go://generic-test-runner
     spec:
       command: cargo
-      args: ["clippy", "-p", "poe-trader-data", "--all-targets", "--", "-D", "warnings"]
+      args: ["clippy", "-p", "poe-wayfinder-data", "--all-targets", "--", "-D", "warnings"]
 
   - name: format-check
     runner: go://generic-test-runner
     spec:
       command: cargo
-      args: ["fmt", "-p", "poe-trader-data", "--check"]
+      args: ["fmt", "-p", "poe-wayfinder-data", "--check"]
 
   # The embedded tables are read back and checked record by record. A truncated
   # file is a compile error here rather than a wrong price at runtime.
@@ -32,7 +32,7 @@ test:
     runner: go://generic-test-runner
     spec:
       command: cargo
-      args: ["test", "-p", "poe-trader-data"]
+      args: ["test", "-p", "poe-wayfinder-data"]
 
   # Every line of every ndjson file must be a JSON object on its own. A
   # truncated or half written build fails here instead of at runtime.
