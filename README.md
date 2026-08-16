@@ -56,7 +56,7 @@ beside this workspace.
 The game ships its data inside bundles. Extracting them needs a bundle reader,
 which the reference has in Python and we do not have in Rust yet.
 
-Until then the tables would be vendored. See `../STUDY.md` section 8.
+Until then the tables are vendored. `CLAUDE.md` says why.
 
 ## Consuming it
 
